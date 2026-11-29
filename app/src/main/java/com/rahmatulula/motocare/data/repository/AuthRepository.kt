@@ -44,6 +44,15 @@ class AuthRepository(private val context: Context) {
         }
     }
 
+    fun updateName(name: String, onResult: (String?) -> Unit) {
+        val user = auth.currentUser
+        if (user == null) { onResult(context.getString(R.string.err_generic)); return }
+        val req = UserProfileChangeRequest.Builder().setDisplayName(name).build()
+        user.updateProfile(req).addOnCompleteListener { t ->
+            onResult(if (t.isSuccessful) null else errorMessage(t.exception))
+        }
+    }
+
     fun logout() = auth.signOut()
 
     /** Pesan error yang jelas untuk pengguna (bukan stack trace). */

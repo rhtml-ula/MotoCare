@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,26 +15,35 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.rahmatulula.motocare.BuildConfig
 import com.rahmatulula.motocare.R
 import com.rahmatulula.motocare.databinding.FragmentProfileBinding
 import com.rahmatulula.motocare.ui.auth.LoginActivity
+import com.rahmatulula.motocare.util.CsvExporter
 import com.rahmatulula.motocare.util.NotificationHelper
 import com.rahmatulula.motocare.util.PhotoHelper
 import com.rahmatulula.motocare.util.PhotoPickerHelper
 import com.rahmatulula.motocare.util.Prefs
 import com.rahmatulula.motocare.viewmodel.AuthViewModel
+import com.rahmatulula.motocare.viewmodel.MotoViewModel
 import com.rahmatulula.motocare.worker.ReminderWorker
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ProfileFragment : Fragment() {
     private var _b: FragmentProfileBinding? = null
     private val b get() = _b!!
     private val auth: AuthViewModel by activityViewModels()
+    private val data: MotoViewModel by activityViewModels()
 
     private val uid: String get() = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
 
@@ -57,7 +67,7 @@ class ProfileFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        b.tvName.text = auth.userName.ifBlank { getString(R.string.default_user) }
+        showName()
         b.tvEmail.text = auth.userEmail
         b.tvVersion.text = getString(R.string.version_fmt, BuildConfig.VERSION_NAME)
 
@@ -65,6 +75,19 @@ class ProfileFragment : Fragment() {
         showAvatar()
         b.ivAvatar.setOnClickListener { showPhotoOptions() }
         b.btnChangePhoto.setOnClickListener { showPhotoOptions() }
+
+        // ----- Ubah nama -----
+        b.btnEditName.setOnClickListener { showEditName() }
+        auth.nameResult.observe(viewLifecycleOwner) { event ->
+            event.getIfNotHandled()?.let { (ok, err) ->
+                if (ok) {
+                    showName()
+                    Snackbar.make(b.root, R.string.name_updated, Snackbar.LENGTH_SHORT).show()
+                } else {
+                    Snackbar.make(b.root, err.orEmpty(), Snackbar.LENGTH_LONG).show()
+                }
+            }
+        }
 
         // ----- Tema (mode gelap) -----
         val checked = when (Prefs.themeMode(requireContext())) {
@@ -89,7 +112,68 @@ class ProfileFragment : Fragment() {
             else if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
+        // ----- Ekspor CSV, tentang, logout -----
+        b.btnExportCsv.setOnClickListener { exportCsv() }
+        b.btnAbout.setOnClickListener { showAbout() }
         b.btnLogout.setOnClickListener { confirmLogout() }
+    }
+
+    private fun showName() {
+        b.tvName.text = auth.userName.ifBlank { getString(R.string.default_user) }
+    }
+
+    private fun showEditName() {
+        val til = TextInputLayout(requireContext()).apply {
+            hint = getString(R.string.hint_name)
+            setPadding(48, 24, 48, 0)
+        }
+        val et = TextInputEditText(til.context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            setText(auth.userName)
+        }
+        til.addView(et)
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.edit_name_title)
+            .setView(til)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val name = et.text?.toString()?.trim().orEmpty()
+                if (name.length < 3) Snackbar.make(b.root, R.string.err_name_short, Snackbar.LENGTH_LONG).show()
+                else auth.updateName(name)
+            }
+            .setNegativeButton(R.string.action_cancel, null)
+            .show()
+    }
+
+    private fun showAbout() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.about_title)
+            .setMessage(getString(R.string.about_message, BuildConfig.VERSION_NAME))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    /** Ekspor semua riwayat servis ke CSV lalu buka menu bagikan. */
+    private fun exportCsv() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val items = data.allServices()
+                if (items.isEmpty()) {
+                    Snackbar.make(b.root, R.string.export_empty, Snackbar.LENGTH_LONG).show()
+                    return@launch
+                }
+                val ctx = requireContext()
+                val file = withContext(Dispatchers.IO) { CsvExporter.write(ctx, items) }
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/csv"
+                    putExtra(Intent.EXTRA_STREAM, PhotoHelper.uriFor(ctx, file))
+                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.export_subject))
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(send, getString(R.string.export_chooser)))
+            } catch (e: Exception) {
+                _b?.let { Snackbar.make(it.root, R.string.export_failed, Snackbar.LENGTH_LONG).show() }
+            }
+        }
     }
 
     /** Tampilkan foto profil bulat; bila belum ada tampilkan ikon orang bawaan. */

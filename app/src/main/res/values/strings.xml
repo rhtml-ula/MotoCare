@@ -38,7 +38,7 @@
     <string name="action_add_reminder">Tambah Pengingat</string>
     <string name="action_add_motor">Tambah Motor</string>
     <string name="action_use_location">Gunakan lokasi saya</string>
-    <string name="action_test_notification">Tes notifikasi</string>
+    <string name="action_test_notification">Kirim notifikasi contoh</string>
 
     <!-- Login & registrasi -->
     <string name="login_subtitle">Catat riwayat servis dan jangan lewatkan jadwal perawatan motor Anda</string>
@@ -53,7 +53,7 @@
     <string name="forgot_message">Masukkan email akun Anda. Kami akan mengirim tautan untuk mengatur ulang kata sandi.</string>
     <string name="reset_sent">Tautan pengaturan ulang telah dikirim ke email Anda.</string>
     <string name="logout_title">Keluar dari akun?</string>
-    <string name="logout_message">Anda perlu masuk lagi untuk mengakses data Anda.</string>
+    <string name="logout_message">Anda perlu masuk kembali untuk mengakses data Anda.</string>
 
     <!-- Pesan error autentikasi & validasi -->
     <string name="err_email_empty">Email tidak boleh kosong</string>
@@ -143,8 +143,8 @@
     <string name="hint_year">Tahun pembuatan</string>
     <string name="hint_odometer_now">Odometer saat ini</string>
     <string name="cd_photo">Foto</string>
-    <string name="photo_failed">Gagal memuat foto</string>
-    <string name="camera_unavailable">Aplikasi kamera tidak tersedia di perangkat ini</string>
+    <string name="photo_failed">Foto tidak dapat dimuat. Silakan coba lagi.</string>
+    <string name="camera_unavailable">Aplikasi kamera tidak ditemukan di perangkat ini.</string>
 
     <!-- Pengingat -->
     <string name="reminders_empty_title">Belum ada pengingat</string>
@@ -184,26 +184,46 @@
     <string name="profile_photo_title">Foto profil</string>
     <string name="action_change_photo">Ubah foto profil</string>
     <string name="cd_avatar">Foto profil, ketuk untuk mengubah</string>
-    <string name="photo_updated">Foto profil diperbarui</string>
-    <string name="photo_removed">Foto profil dihapus</string>
-    <string name="profile_theme">Tampilan</string>
-    <string name="theme_system">Sistem</string>
+    <string name="photo_updated">Foto profil berhasil diperbarui</string>
+    <string name="photo_removed">Foto profil berhasil dihapus</string>
+    <string name="profile_theme">Tampilan aplikasi</string>
+    <string name="theme_system">Otomatis</string>
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>
-    <string name="profile_notifications">Notifikasi</string>
-    <string name="profile_notifications_help">Pengingat jatuh tempo dikirim otomatis. Coba kirim notifikasi uji.</string>
+    <string name="profile_notifications">Pengingat perawatan</string>
+    <string name="profile_notifications_help">MotoCare akan mengingatkan Anda sebelum jadwal servis tiba. Kirim notifikasi contoh untuk memastikan pemberitahuan aktif di perangkat ini.</string>
     <string name="version_fmt">MotoCare versi %s</string>
+
+    <!-- Profil: nama, data, tentang -->
+    <string name="action_edit_name">Ubah nama</string>
+    <string name="edit_name_title">Ubah nama</string>
+    <string name="name_updated">Nama berhasil diperbarui</string>
+    <string name="action_about">Tentang MotoCare</string>
+    <string name="about_title">Tentang MotoCare</string>
+    <string name="about_message">MotoCare membantu Anda mencatat riwayat servis dan mengingatkan jadwal perawatan sepeda motor.\n\nVersi %1$s\nPengembang: Rahmatul Ula (230170108)\n\nPrivasi: akun dikelola oleh Firebase Authentication. Data motor, servis, dan foto disimpan di perangkat ini. Data cuaca diambil dari Open-Meteo dengan perkiraan lokasi Anda jika izin diberikan.</string>
+    <string name="profile_data">Data</string>
+    <string name="profile_data_help">Simpan riwayat servis sebagai file CSV yang dapat dibuka di Excel atau Google Sheets.</string>
+    <string name="action_export_csv">Ekspor riwayat servis (CSV)</string>
+    <string name="export_empty">Belum ada riwayat servis untuk diekspor.</string>
+    <string name="export_failed">Ekspor gagal. Silakan coba lagi.</string>
+    <string name="export_chooser">Bagikan riwayat servis</string>
+    <string name="export_subject">Riwayat servis MotoCare</string>
+
+    <!-- Grafik biaya -->
+    <string name="chart_title">Biaya servis 6 bulan terakhir</string>
+    <string name="chart_this_month">Bulan ini: %s</string>
+    <string name="chart_empty">Belum ada pengeluaran servis dalam 6 bulan terakhir.</string>
 
     <!-- Notifikasi -->
     <string name="channel_name">Pengingat perawatan</string>
-    <string name="channel_desc">Notifikasi jadwal servis dan perawatan motor</string>
-    <string name="notif_title_overdue">Perawatan terlambat</string>
-    <string name="notif_title_soon">Perawatan segera jatuh tempo</string>
-    <string name="notif_body_overdue">%1$s untuk %2$s sudah melewati jadwal. Segera lakukan servis.</string>
-    <string name="notif_body_soon">%1$s untuk %2$s akan segera jatuh tempo.</string>
-    <string name="notif_test_body">Notifikasi berfungsi. Belum ada perawatan yang mendesak.</string>
-    <string name="notif_test_sent">Notifikasi uji dikirim</string>
-    <string name="notif_denied_info">Izin notifikasi ditolak. Pengingat tetap tersimpan, tetapi tidak muncul sebagai notifikasi.</string>
+    <string name="channel_desc">Pemberitahuan jadwal servis dan perawatan motor Anda</string>
+    <string name="notif_title_overdue">Perawatan motor terlambat</string>
+    <string name="notif_title_soon">Saatnya perawatan motor</string>
+    <string name="notif_body_overdue">%1$s untuk %2$s sudah melewati jadwal. Segera servis agar motor tetap prima dan aman.</string>
+    <string name="notif_body_soon">Jadwal %1$s untuk %2$s sudah dekat. Siapkan waktu ke bengkel agar tidak terlambat.</string>
+    <string name="notif_test_body">Pemberitahuan aktif. Anda akan diingatkan saat jadwal perawatan motor mendekati jatuh tempo.</string>
+    <string name="notif_test_sent">Notifikasi contoh telah dikirim</string>
+    <string name="notif_denied_info">Izin notifikasi belum diberikan, sehingga pengingat tidak tampil sebagai notifikasi. Anda dapat mengaktifkannya di Pengaturan perangkat.</string>
 
     <!-- Array -->
     <string-array name="service_types">
