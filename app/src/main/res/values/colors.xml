@@ -13,4 +13,7 @@
     <color name="status_soon">#EF6C00</color>
     <color name="status_overdue">#C62828</color>
     <color name="launcher_background">#D84315</color>
+    <color name="chart_bar">#D84315</color>
+    <color name="chart_text">#201A18</color>
+    <color name="chart_line">#CAC4D0</color>
 </resources>

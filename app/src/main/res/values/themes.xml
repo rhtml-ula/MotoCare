@@ -11,4 +11,11 @@
         <item name="colorSurface">@color/moto_surface</item>
         <item name="colorOnSurface">@color/moto_on_surface</item>
     </style>
+
+    <!-- Splash screen (AndroidX SplashScreen) lalu berpindah ke tema utama -->
+    <style name="Theme.MotoCare.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.MotoCare</item>
+    </style>
 </resources>

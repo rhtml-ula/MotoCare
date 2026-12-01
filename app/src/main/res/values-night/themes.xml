@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MotoCare" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#FFB5A0</item>
+        <item name="colorOnPrimary">#601500</item>
+        <item name="colorPrimaryContainer">#891F00</item>
+        <item name="colorOnPrimaryContainer">#FFDBD0</item>
+        <item name="colorSecondary">#B0BEC5</item>
+        <item name="colorOnSecondary">#1C2B31</item>
+        <item name="android:colorBackground">#161210</item>
+        <item name="colorSurface">#201A18</item>
+        <item name="colorOnSurface">#EDE0DC</item>
+    </style>
+</resources>

@@ -15,7 +15,13 @@ import com.rahmatulula.motocare.data.local.ServiceRecord
 import com.rahmatulula.motocare.data.repository.MotoRepository
 import com.rahmatulula.motocare.util.ReminderLogic
 import com.rahmatulula.motocare.util.ReminderStatus
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import com.rahmatulula.motocare.worker.ReminderWorker
@@ -24,6 +30,8 @@ import kotlinx.coroutines.launch
 enum class SortOption { NEWEST, OLDEST, COST_HIGH, COST_LOW }
 
 data class HistoryUi(val items: List<ServiceItem>, val totalCount: Int)
+
+data class MonthCost(val label: String, val total: Long)
 
 /** ViewModel bersama (activity-scoped) untuk seluruh data MotoCare. */
 class MotoViewModel(app: Application) : AndroidViewModel(app) {
@@ -74,6 +82,30 @@ class MotoViewModel(app: Application) : AndroidViewModel(app) {
             st == ReminderStatus.OVERDUE || st == ReminderStatus.SOON
         }.sortedBy { ReminderLogic.urgency(it) }.take(3)
     }.asLiveData()
+
+    /** Total biaya servis untuk 6 bulan terakhir (bulan ini di paling kanan). */
+    val monthlyCost: LiveData<List<MonthCost>> = repo.services.map { buildMonthly(it) }.asLiveData()
+
+    private fun buildMonthly(list: List<ServiceItem>): List<MonthCost> {
+        val utc = TimeZone.getTimeZone("UTC")
+        val fmt = SimpleDateFormat("MMM", Locale("id", "ID")).apply { timeZone = utc }
+        val cal = Calendar.getInstance(utc).apply {
+            timeInMillis = com.rahmatulula.motocare.util.Formatters.todayUtc()
+            set(Calendar.DAY_OF_MONTH, 1)
+            add(Calendar.MONTH, -5)
+        }
+        val result = mutableListOf<MonthCost>()
+        repeat(6) {
+            val start = cal.timeInMillis
+            cal.add(Calendar.MONTH, 1)
+            val end = cal.timeInMillis
+            val total = list.filter { it.service.tanggal in start until end }.sumOf { it.service.biaya }
+            result += MonthCost(fmt.format(Date(start)).replaceFirstChar { it.uppercase() }, total)
+        }
+        return result
+    }
+
+    suspend fun allServices(): List<ServiceItem> = repo.services.first()
 
     // ---------- Pengingat ----------
     val reminders: LiveData<List<ReminderItem>> = repo.reminders.map { list ->

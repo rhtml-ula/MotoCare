@@ -16,6 +16,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.auth.FirebaseAuth
 import com.rahmatulula.motocare.R
 import com.rahmatulula.motocare.databinding.FragmentHomeBinding
+import com.rahmatulula.motocare.ui.common.BarChartView
 import com.rahmatulula.motocare.ui.common.ReminderAdapter
 import com.rahmatulula.motocare.ui.common.visible
 import com.rahmatulula.motocare.util.Formatters
@@ -59,6 +60,13 @@ class HomeFragment : Fragment() {
         }
         vm.serviceCount.observe(viewLifecycleOwner) { b.tvStatCount.text = it.toString() }
         vm.totalCost.observe(viewLifecycleOwner) { b.tvStatCost.text = Formatters.rupiah(it) }
+        vm.monthlyCost.observe(viewLifecycleOwner) { months ->
+            val any = months.any { it.total > 0 }
+            b.chartCost.visible(any)
+            b.tvChartEmpty.visible(!any)
+            b.chartCost.setData(months.map { BarChartView.Bar(it.label, it.total) })
+            b.tvChartSub.text = getString(R.string.chart_this_month, Formatters.rupiah(months.last().total))
+        }
 
         b.btnAddService.setOnClickListener {
             if (vm.motors.value.isNullOrEmpty()) {

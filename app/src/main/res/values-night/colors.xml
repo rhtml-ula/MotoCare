@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="chart_bar">#FFB5A0</color>
+    <color name="chart_text">#EDE0DC</color>
+    <color name="chart_line">#4A4543</color>
+</resources>

@@ -23,6 +23,7 @@ import com.rahmatulula.motocare.ui.common.visible
 import com.rahmatulula.motocare.util.Formatters
 import com.rahmatulula.motocare.util.PhotoHelper
 import com.rahmatulula.motocare.util.PhotoPickerHelper
+import com.rahmatulula.motocare.util.ThousandsTextWatcher
 import com.rahmatulula.motocare.viewmodel.MotoViewModel
 import kotlinx.coroutines.launch
 
@@ -61,6 +62,7 @@ class ServiceFormFragment : Fragment() {
         serviceId = requireArguments().getLong("serviceId")
         listOf(b.tilMotor, b.tilJenis, b.tilDate, b.tilKm, b.tilCost, b.tilWorkshop).forEach { it.clearErrorOnType() }
 
+        b.etCost.addTextChangedListener(ThousandsTextWatcher(b.etCost))   // 1250000 -> 1.250.000
         b.ddJenis.setItems(resources.getStringArray(R.array.service_types).toList())
 
         if (savedInstanceState != null) {
@@ -137,7 +139,7 @@ class ServiceFormFragment : Fragment() {
         var ok = true
         val jenis = b.ddJenis.text?.toString()?.trim().orEmpty()
         val km = b.tilKm.value().toIntOrNull()
-        val cost = b.tilCost.value().toLongOrNull()
+        val cost = b.tilCost.value().replace(".", "").toLongOrNull()
         val workshop = b.tilWorkshop.value()
 
         if (motorId == null) { b.tilMotor.error = getString(R.string.err_motor_required); ok = false }

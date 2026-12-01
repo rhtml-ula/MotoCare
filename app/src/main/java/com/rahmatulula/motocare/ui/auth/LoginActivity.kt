@@ -6,6 +6,7 @@ import android.util.Patterns
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -24,6 +25,7 @@ class LoginActivity : AppCompatActivity() {
     private val vm: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()   // harus sebelum super.onCreate
         super.onCreate(savedInstanceState)
 
         // Sesi tersimpan: langsung ke beranda tanpa login ulang
